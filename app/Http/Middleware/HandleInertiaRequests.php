@@ -49,10 +49,14 @@ class HandleInertiaRequests extends Middleware
                     return 0;
                 }
 
+                $estAdmin = method_exists($user, 'roleEffectif')
+                    ? $user->roleEffectif() === 'admin'
+                    : $user->role === 'admin';
+
                 $query = AttributionDossier::query()
                     ->where('statut', AttributionDossier::STATUT_ATTRIBUE);
 
-                if ($user->role !== 'admin') {
+                if (! $estAdmin) {
                     $query->where('user_id', $user->id);
                 }
 
